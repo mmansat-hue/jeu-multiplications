@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Le jeu des multiplications</title>
-<meta name="claude:search" content="Jeu de quiz pour enfant sur les tables de multiplication de 1 à 6. L'enfant entre son prénom puis répond sur un pavé numérique : une bonne réponse fait marquer un but au petit footballeur, une erreur fait trembler l'écran et dessine une partie du pendu. Les erreurs reviennent plus tard, les séries donnent des bonus, et un bilan s'affiche en fin de partie.">
+<meta name="claude:search" content="Jeu de multiplication pour enfant de 8 ans (CE2), tables jusqu'à 10, en 10 niveaux : petites et grandes tables, tables mélangées, calcul à trou, multiplier par 10 et 100, multiplication posée, problèmes, doubles et moitiés, vrai ou faux, tables à la carte. Une bonne réponse fait marquer un but au footballeur, une erreur dessine une partie du pendu. Bilan de fin de partie.">
 <meta name="claude:search-lang" content="fr">
 <meta name="theme-color" content="#15803d">
 <style>
@@ -16,11 +16,11 @@
     color: #1e1b4b; overflow: hidden; user-select: none;
   }
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
-  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 14px; overflow-y: auto; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; overflow-y: auto; }
   .screen.active { display: flex; }
-  .card { background: #fff; border-radius: 28px; box-shadow: 0 10px 0 rgba(0,0,0,.25); padding: 18px; width: 100%; max-width: 560px; }
+  .card { background: #fff; border-radius: 28px; box-shadow: 0 10px 0 rgba(0,0,0,.25); padding: 16px; width: 100%; max-width: 560px; }
   h1 { color: #fff; font-size: clamp(28px, 7vw, 46px); text-align: center; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
-  h2 { font-size: 21px; text-align: center; margin: 6px 0 10px; }
+  h2 { font-size: 20px; text-align: center; margin: 4px 0 10px; }
   .btn { border: none; border-radius: 20px; font-family: inherit; font-weight: bold; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); transition: transform .08s; }
   .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
   .btn-big { font-size: 28px; padding: 16px 40px; background: #facc15; color: #1e1b4b; }
@@ -29,10 +29,26 @@
   .name-in:focus { border-color: #4f46e5; }
   .kids { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
   .kid { font-size: 18px; padding: 8px 16px; background: #e0e7ff; color: #3730a3; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
-  .tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .tbl { font-size: 24px; padding: 14px 0; background: #e0e7ff; color: #4338ca; }
-  .tbl.on { background: #4f46e5; color: #fff; }
-  .rules { font-size: 16px; line-height: 1.5; margin-top: 12px; text-align: center; }
+  .levels { display: grid; gap: 8px; }
+  .lvl { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 17px; padding: 9px 12px; background: #f8fafc; color: #94a3b8; border: 3px dashed #cbd5e1; box-shadow: none; }
+  .lvl > span { flex: 1; }
+  .lvl b { font-size: 18px; width: 34px; height: 34px; border-radius: 50%; background: #e2e8f0; color: #64748b; display: grid; place-items: center; flex-shrink: 0; }
+  .lvl small { display: block; font-weight: normal; font-size: 14px; }
+  .lvl .chk { width: 34px; height: 34px; border-radius: 10px; border: 3px solid #cbd5e1; background: #fff; display: grid; place-items: center; font-size: 22px; font-style: normal; color: transparent; flex-shrink: 0; }
+  .lvl.on { background: #4f46e5; color: #fff; border: 3px solid #4f46e5; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .lvl.on b { background: #fff; color: #4f46e5; }
+  .lvl.on .chk { border-color: #fff; color: #16a34a; }
+  .lvl-group { font-size: 14px; font-weight: bold; color: #64748b; margin: 6px 2px 0; }
+  .lvl-help { font-size: 15px; text-align: center; color: #475569; margin: -4px 0 10px; }
+  .lvl-tools { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .lvl-tools .btn { font-size: 15px; padding: 8px 14px; background: #e0e7ff; color: #3730a3; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .carte { display: none; margin: 2px 0 4px; padding: 10px; border-radius: 16px; background: #eef2ff; }
+  .carte.show { display: block; }
+  .carte p { font-size: 14px; text-align: center; color: #3730a3; margin-bottom: 8px; }
+  .tchips { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  .tchip { font-size: 18px; padding: 8px 0; background: #fff; color: #94a3b8; border: 2px dashed #cbd5e1; box-shadow: none; }
+  .tchip.on { background: #4f46e5; color: #fff; border: 2px solid #4f46e5; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .rules { font-size: 15px; line-height: 1.5; margin-top: 12px; text-align: center; }
   .warn { color: #dc2626; font-weight: bold; text-align: center; min-height: 22px; }
   .corner { position: fixed; top: 12px; z-index: 60; font-size: 24px; width: 52px; height: 52px; background: #fff; }
   #soundBtn { right: 12px; }
@@ -40,6 +56,7 @@
   body.playing #homeBtn { display: block; }
 
   /* Jeu */
+  #menu { padding-top: 72px; justify-content: flex-start; }
   #game { justify-content: flex-start; padding-top: 12px; }
   .top { width: 100%; max-width: 560px; padding: 0 60px; display: flex; gap: 10px; align-items: stretch; }
   .stars { flex: 1; background: rgba(255,255,255,.95); border-radius: 20px; padding: 8px; display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-content: center; }
@@ -54,33 +71,55 @@
   .combo { display: inline-block; background: #f97316; color: #fff; border-radius: 14px; padding: 2px 12px; margin-left: 8px; font-size: 18px; }
   .combo:empty { display: none; }
 
-  .stage { position: relative; width: 100%; max-width: 560px; display: flex; align-items: center; gap: 8px; }
-  .player { width: 110px; flex-shrink: 0; }
+  .stage { position: relative; width: 100%; max-width: 560px; display: flex; align-items: center; gap: 8px; min-height: 190px; }
+  .player { width: 96px; flex-shrink: 0; }
   .player svg { width: 100%; display: block; overflow: visible; }
   .arm { transition: transform .35s; transform-box: fill-box; transform-origin: 50% 8%; }
   .player.celebrate .armL { transform: rotate(150deg); }
   .player.celebrate .armR { transform: rotate(-150deg); }
   .player.sadpose .armL { transform: rotate(125deg) translateY(-4px); }
   .player.sadpose .armR { transform: rotate(-125deg) translateY(-4px); }
-  .question { flex: 1; text-align: center; }
-  .q { font-size: clamp(38px, 11vw, 62px); font-weight: bold; color: #1e1b4b; }
-  .answer { display: inline-block; min-width: 110px; border-bottom: 6px solid #4f46e5; color: #4f46e5; }
-  .msg { min-height: 32px; font-size: 22px; font-weight: bold; margin-top: 6px; }
-  .msg.ok { color: #16a34a; } .msg.ko { color: #dc2626; }
+  .question { flex: 1; text-align: center; min-width: 0; }
+  .tag { display: inline-block; font-size: 13px; background: #e0e7ff; color: #3730a3; border-radius: 10px; padding: 2px 10px; }
   .again { font-size: 14px; color: #b45309; min-height: 18px; }
+  .q { font-size: clamp(28px, 8.5vw, 50px); font-weight: bold; color: #1e1b4b; white-space: nowrap; }
+  .q .hole { display: inline-block; min-width: 1.1em; border-bottom: 5px solid #f97316; color: #f97316; }
+  .q.vf { font-size: clamp(26px, 8vw, 46px); }
+  .story { font-size: clamp(17px, 4.6vw, 21px); line-height: 1.35; margin: 4px 0 8px; text-align: left; }
+  .answer { display: block; width: max-content; min-width: 3.2em; max-width: 100%; margin: 6px auto 0; padding: 0 .25em; height: 1.25em; line-height: 1.2em; border: 4px solid #4f46e5; border-radius: 14px; background: #eef2ff; color: #4f46e5; font-size: clamp(30px, 9vw, 48px); font-weight: bold; text-align: center; }
+  .msg { min-height: 30px; font-size: 20px; font-weight: bold; margin-top: 6px; }
+  .msg.ok { color: #16a34a; } .msg.ko { color: #dc2626; }
+
+  /* Multiplication posée */
+  .col { display: inline-grid; font-family: "Courier New", monospace; font-weight: bold; font-size: clamp(34px, 10vw, 50px); line-height: 1.15; }
+  .col .row { display: flex; justify-content: flex-end; gap: 4px; }
+  .col .cell { width: 1.05em; text-align: center; }
+  .col .op { width: 1em; text-align: center; color: #dc2626; }
+  .col .bar { border-top: 5px solid #1e1b4b; margin: 4px 0 6px; }
+  .col .box { width: 1.05em; height: 1.2em; border: 3px dashed #a5b4fc; border-radius: 8px; color: #4f46e5; display: grid; place-items: center; }
+  .col .box.next { border-color: #4f46e5; border-style: solid; background: #eef2ff; }
+  .col .box.filled { border-style: solid; border-color: #c7d2fe; }
+  .hint { font-size: 13px; color: #475569; margin-top: 4px; }
 
   .pad { width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .key { font-size: 32px; padding: 13px 0; background: #fff; color: #1e1b4b; }
+  .key { font-size: 30px; padding: 11px 0; background: #fff; color: #1e1b4b; }
   .key.del { background: #fde68a; }
   .key.ok { background: #4f46e5; color: #fff; }
+  .vfpad { width: 100%; max-width: 560px; display: none; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .vfpad .btn { font-size: 30px; padding: 34px 0; color: #fff; }
+  #vfTrue { background: #16a34a; } #vfFalse { background: #dc2626; }
+  body.vfmode .pad { display: none; }
+  body.vfmode .vfpad { display: grid; }
 
   /* Animation de but */
   #goal { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; }
   #goal.show { display: flex; }
   #goal svg { width: min(80vw, 420px); }
-  .ball { animation: shoot .7s cubic-bezier(.3,.7,.4,1) forwards; transform-box: fill-box; transform-origin: center; }
+  #goal.show .ball { animation: shoot .7s cubic-bezier(.3,.7,.4,1) forwards; }
+  .ball { transform-box: fill-box; transform-origin: center; }
   @keyframes shoot { 0% { transform: translate(0, 170px) scale(1.6) rotate(0); } 100% { transform: translate(0, 0) scale(.8) rotate(720deg); } }
-  .net { animation: net .4s .65s; transform-box: fill-box; transform-origin: 50% 0; }
+  #goal.show .net { animation: net .4s .65s; }
+  .net { transform-box: fill-box; transform-origin: 50% 0; }
   @keyframes net { 50% { transform: scaleY(1.12); } }
   .goaltext { font-size: clamp(50px, 16vw, 110px); font-weight: 900; color: #facc15; -webkit-text-stroke: 3px #1e1b4b; text-shadow: 0 6px 0 #1e1b4b; animation: zoom .9s .55s both; }
   .goaltext small { display: block; font-size: .4em; -webkit-text-stroke: 2px #1e1b4b; color: #fff; text-align: center; }
@@ -105,14 +144,14 @@
   .end-title { font-size: clamp(26px, 7vw, 38px); color: #fff; text-align: center; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
   .stat { background: #f1f5f9; border-radius: 16px; padding: 10px 4px; text-align: center; }
-  .stat b { display: block; font-size: 28px; color: #15803d; }
+  .stat b { display: block; font-size: 26px; color: #15803d; }
   .stat span { font-size: 13px; color: #475569; }
   .errlist { list-style: none; margin-top: 10px; }
-  .errlist li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #e2e8f0; font-size: 18px; }
-  .errlist li em { color: #dc2626; font-style: normal; font-size: 15px; }
-  .review { margin-top: 10px; font-size: 16px; text-align: center; color: #b45309; font-weight: bold; }
+  .errlist li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #e2e8f0; font-size: 17px; }
+  .errlist li em { color: #dc2626; font-style: normal; font-size: 15px; white-space: nowrap; }
+  .review { margin-top: 10px; font-size: 16px; text-align: center; color: #b45309; font-weight: bold; line-height: 1.4; }
   .sent { font-size: 13px; color: #64748b; text-align: center; margin-top: 8px; min-height: 16px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .row2 { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition: none !important; } }
 </style>
 </head>
@@ -121,9 +160,8 @@
 <button class="btn corner" id="soundBtn" aria-label="Son">🔊</button>
 <button class="btn corner" id="homeBtn" aria-label="Arrêter la partie">🏠</button>
 
-<!-- Animation de but -->
 <div id="goal">
-  <svg viewBox="0 0 300 200">
+  <svg viewBox="0 0 300 200" aria-hidden="true">
     <g class="net" stroke="#fff" stroke-width="2" fill="none" opacity=".9">
       <path d="M40 30 H260 V170 H40 Z" stroke-width="8"/>
       <path d="M60 30 V170 M85 30 V170 M110 30 V170 M135 30 V170 M160 30 V170 M185 30 V170 M210 30 V170 M235 30 V170"/>
@@ -145,8 +183,10 @@
     <h2>Comment tu t'appelles ?</h2>
     <input class="name-in" id="nameIn" maxlength="20" placeholder="Ton prénom" autocomplete="off">
     <div class="kids" id="kids"></div>
-    <h2 style="margin-top:16px">Choisis tes tables</h2>
-    <div class="tables" id="tables"></div>
+    <h2 style="margin-top:14px">Choisis tes niveaux <span id="lvlCount"></span></h2>
+    <p class="lvl-help">Les niveaux <b>bleus avec ✓</b> seront dans la partie.<br>Touche un niveau pour l'ajouter ou l'enlever.</p>
+    <div class="levels" id="levels"></div>
+    <div class="lvl-tools"><button class="btn" id="allLvl">✓ Tout prendre</button></div>
     <p class="rules">⚽ Marque <b>10 buts</b> (10 bonnes réponses) pour gagner !<br>🪢 Attention : à <b>6 erreurs</b>, le pendu est complet et tout recommence…</p>
     <div class="warn" id="warn"></div>
   </div>
@@ -159,7 +199,7 @@
   <div class="top">
     <div class="stars" id="stars"></div>
     <div class="hang">
-      <svg viewBox="0 0 120 130" id="hangSvg">
+      <svg viewBox="0 0 120 130" id="hangSvg" aria-hidden="true">
         <g stroke="#78350f" stroke-width="6" stroke-linecap="round" fill="none">
           <line x1="10" y1="122" x2="70" y2="122"/><line x1="28" y1="122" x2="28" y2="10"/>
           <line x1="28" y1="10" x2="85" y2="10"/><line x1="28" y1="32" x2="50" y2="10"/>
@@ -180,22 +220,17 @@
 
   <div class="card stage" id="stage">
     <div class="player" id="player">
-      <svg viewBox="0 0 100 130">
+      <svg viewBox="0 0 100 130" aria-hidden="true">
         <ellipse cx="50" cy="126" rx="28" ry="4" fill="rgba(0,0,0,.18)"/>
-        <!-- jambes -->
         <rect x="36" y="88" width="11" height="30" rx="5" fill="#f1c27d"/><rect x="53" y="88" width="11" height="30" rx="5" fill="#f1c27d"/>
         <rect x="35" y="102" width="13" height="14" rx="3" fill="#fff"/><rect x="52" y="102" width="13" height="14" rx="3" fill="#fff"/>
         <path d="M31 118 h18 v7 h-20 z M51 118 h18 l2 7 h-20 z" fill="#1e1b4b"/>
-        <!-- short -->
         <path d="M33 78 h34 l3 18 h-15 l-5 -6 -5 6 h-15 z" fill="#fff"/>
-        <!-- bras -->
         <g class="arm armL"><rect x="17" y="46" width="11" height="30" rx="5" fill="#2563eb"/><circle cx="22.5" cy="78" r="5.5" fill="#f1c27d"/></g>
         <g class="arm armR"><rect x="72" y="46" width="11" height="30" rx="5" fill="#2563eb"/><circle cx="77.5" cy="78" r="5.5" fill="#f1c27d"/></g>
-        <!-- maillot -->
         <path d="M28 44 Q50 38 72 44 L74 82 H26 Z" fill="#2563eb"/>
         <path d="M44 44 h12 v38 h-12 z" fill="#fff" opacity=".9"/>
         <text x="50" y="70" text-anchor="middle" font-size="16" font-weight="bold" fill="#dc2626" font-family="Arial">8</text>
-        <!-- tête -->
         <rect x="44" y="34" width="12" height="8" fill="#f1c27d"/>
         <circle cx="50" cy="22" r="17" fill="#f1c27d"/>
         <path d="M33 20 Q35 4 50 4 Q66 4 67 20 Q60 12 50 13 Q40 12 33 20 Z" fill="#3f2a1d"/>
@@ -207,13 +242,15 @@
       </svg>
     </div>
     <div class="question">
+      <div><span class="tag" id="tag"></span></div>
       <div class="again" id="again"></div>
-      <div class="q"><span id="qa">2</span> × <span id="qb">3</span> = <span class="answer" id="ans">&nbsp;</span></div>
+      <div id="qzone"></div>
       <div class="msg" id="msg"></div>
     </div>
   </div>
 
   <div class="pad" id="pad"></div>
+  <div class="vfpad"><button class="btn" id="vfTrue">✔ VRAI</button><button class="btn" id="vfFalse">✘ FAUX</button></div>
 </section>
 
 <!-- BILAN -->
@@ -228,15 +265,15 @@
       <div class="stat"><b id="sPct">0 %</b><span>de réussite</span></div>
       <div class="stat"><b id="sStreak">0</b><span>meilleure série</span></div>
       <div class="stat"><b id="sTime">0</b><span>durée</span></div>
-      <div class="stat"><b id="sTables">—</b><span>tables</span></div>
+      <div class="stat"><b id="sLevels">—</b><span>niveaux</span></div>
     </div>
     <ul class="errlist" id="errList"></ul>
     <div class="review" id="review"></div>
     <div class="sent" id="sent"></div>
   </div>
-  <div class="row">
+  <div class="row2">
     <button class="btn btn-big" id="againBtn">🔄 Rejouer</button>
-    <button class="btn btn-small" id="menuBtn">Changer de joueur ou de tables</button>
+    <button class="btn btn-small" id="menuBtn">Changer de joueur ou de niveaux</button>
   </div>
 </section>
 
@@ -245,18 +282,138 @@
   const GOAL = 10, MAX_ERR = 6;
   const WEBHOOK = "https://carexo.app.n8n.cloud/webhook/jeu-multiplications-partie";
   const BRAVO = ["Bravo", "Super", "Génial", "Champion", "Trop fort", "Parfait", "Excellent", "Waouh"];
-  const TABLES = [1,2,3,4,5,6];
-  let selected = new Set(TABLES);
-  let player = "", score = 0, errors = 0, a = 0, b = 0, input = "", lastQ = "", locked = false;
-  let streak = 0, bestStreak = 0, asked = 0, startTime = 0, details = [], retry = [], isRetry = false, finished = true;
-  let soundOn = true;
+  const LEVELS = [
+    { id: 1, name: "Petites tables", desc: "tables de 1 à 5" },
+    { id: 2, name: "Grandes tables", desc: "tables de 6 à 10" },
+    { id: 3, name: "Tables mélangées", desc: "de 1 à 10 au hasard" },
+    { id: 4, name: "Calcul à trou", desc: "7 × ? = 42" },
+    { id: 5, name: "× 10, × 100 et dizaines", desc: "6 × 10, 3 × 40, 8 × 100" },
+    { id: 6, name: "Multiplication posée", desc: "en colonnes, 34 × 6" },
+    { id: 7, name: "Petits problèmes", desc: "des histoires à résoudre" },
+    { id: 8, name: "Doubles et moitiés", desc: "double de 35, moitié de 80", opt: true },
+    { id: 9, name: "Vrai ou faux", desc: "7 × 8 = 54 ? réponds vite", opt: true },
+    { id: 10, name: "Tables à la carte", desc: "tu choisis tes tables", opt: true }
+  ];
+  const ALL_TABLES = [1,2,3,4,5,6,7,8,9,10];
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
-  soundOn = store.get("mult-sound", true);
+  let selected = new Set(store.get("mult2-levels", [1,2,3,4,5,6,7,8,9]));
+  let carte = new Set(store.get("mult2-carte", ALL_TABLES));
+  let player = "", score = 0, errors = 0, input = "", lastKey = "", locked = false;
+  let cur = null, streak = 0, bestStreak = 0, asked = 0, startTime = 0, details = [], retry = [], isRetry = false, finished = true, played = new Set(), carteDeck = [];
+  let soundOn = store.get("mult-sound", true);
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); document.body.classList.toggle("playing", id === "game"); };
+  let R = Math.random;
+  const rnd = (min, max) => min + Math.floor(R() * (max - min + 1));
+  const pick = arr => arr[Math.floor(R() * arr.length)];
+  function seeded(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(list) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; }
+  const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); document.body.classList.toggle("playing", id === "game"); if (id !== "game") document.body.classList.remove("vfmode"); };
+
+  // ---------- Générateurs de questions (programme CE2) ----------
+  const fact = (level, a, b) => ({ level, kind: "calc", a, b, ans: a * b, text: `${a} × ${b}`, tables: [a, b].filter(t => t >= 2 && t <= 10) });
+  const STORIES = [
+    () => { const a = rnd(3, 10), b = rnd(4, 10); return [`Dans la salle, il y a ${a} rangées de ${b} chaises. Combien y a-t-il de chaises en tout ?`, a, b]; },
+    () => { const a = rnd(2, 10); return [`{P} achète ${a} boîtes de 6 œufs. Combien d'œufs y a-t-il en tout ?`, a, 6]; },
+    () => { const a = rnd(3, 25); return [`Sur le parking, il y a ${a} voitures. Combien de roues cela fait-il en tout ?`, a, 4]; },
+    () => { const a = rnd(2, 10); return [`Dans le jardin, ${a} araignées se promènent. Une araignée a 8 pattes. Combien de pattes en tout ?`, a, 8]; },
+    () => { const a = rnd(2, 10); return [`Les vacances durent ${a} semaines. Combien de jours cela fait-il ?`, a, 7]; },
+    () => { const a = rnd(2, 9), b = rnd(2, 9); return [`Un cahier coûte ${b} €. {P} en achète ${a}. Combien {P} doit-il payer ?`.replace("{P} doit-il", "faut-il"), a, b]; },
+    () => { const a = rnd(2, 8), b = rnd(5, 11); return [`Pour le tournoi, il y a ${a} équipes de ${b} joueurs. Combien de joueurs en tout ?`, a, b]; },
+    () => { const a = rnd(3, 9), b = rnd(5, 12); return [`La fleuriste prépare ${a} bouquets de ${b} fleurs. Combien de fleurs utilise-t-elle ?`, a, b]; },
+    () => { const a = rnd(3, 8), b = rnd(12, 30); return [`La bibliothèque a ${a} étagères de ${b} livres. Combien de livres en tout ?`, a, b]; },
+    () => { const a = rnd(3, 9), b = rnd(6, 15); return [`{P} a ${a} paquets de ${b} bonbons. Combien de bonbons cela fait-il ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = rnd(20, 55); return [`L'école part en sortie avec ${a} bus de ${b} places. Combien de places en tout ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = rnd(5, 12); return [`Une place de cinéma coûte ${b} €. Combien coûtent ${a} places ?`, a, b]; },
+    () => { const a = rnd(4, 9), b = rnd(2, 4); return [`La classe a ${a} tables. À chaque table, il y a ${b} élèves. Combien d'élèves en tout ?`, a, b]; },
+    () => { const a = rnd(3, 30); return [`${a} enfants lèvent leurs deux mains. Combien de doigts sont levés ?`, a, 10]; },
+    () => { const a = rnd(4, 30); return [`Devant l'école, il y a ${a} vélos. Combien de roues en tout ?`, a, 2]; },
+    () => { const a = rnd(3, 20); return [`Au parc, il y a ${a} tricycles. Un tricycle a 3 roues. Combien de roues en tout ?`, a, 3]; },
+    () => { const a = rnd(3, 9), b = rnd(20, 60); return [`Un train a ${a} wagons de ${b} passagers. Combien de passagers en tout ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = pick([4, 6, 8, 12]); return [`Pour la fête, on achète ${a} packs de ${b} bouteilles. Combien de bouteilles en tout ?`, a, b]; },
+    () => { const a = rnd(5, 12), b = rnd(4, 9); return [`L'album de {P} a ${a} pages avec ${b} cartes sur chaque page. Combien de cartes en tout ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = pick([4, 6, 8, 10]); return [`On coupe ${a} pizzas en ${b} parts. Combien de parts cela fait-il ?`, a, b]; },
+    () => { const a = rnd(4, 9), b = rnd(8, 25); return [`Papi plante ${a} rangs de ${b} salades. Combien de salades plante-t-il ?`, a, b]; },
+    () => { const a = rnd(2, 6), b = pick([50, 100, 150, 200, 250, 400]); return [`Un tour de piste fait ${b} m. {P} fait ${a} tours. Combien de mètres a-t-il parcouru ?`.replace("a-t-il parcouru", "cela fait-il"), a, b]; },
+    () => { const a = rnd(3, 9), b = rnd(11, 25); return [`Un carton contient ${b} livres. Combien de livres dans ${a} cartons ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = rnd(10, 20); return [`Une boîte de crayons coûte ${b} €. La maîtresse en achète ${a}. Combien paie-t-elle ?`, a, b]; },
+    () => { const a = rnd(3, 10), b = rnd(3, 9); return [`{P} range ses billes en ${a} tas de ${b} billes. Combien de billes a {P} ?`, a, b]; },
+    () => { const a = rnd(2, 9), b = pick([12, 24, 30]); return [`Une boîte contient ${b} chocolats. Combien de chocolats dans ${a} boîtes ?`, a, b]; }
+  ];
+  function gen(level, truth) {
+    let a, b;
+    if (level === 1) { a = rnd(1, 5); b = rnd(1, 10); if (R() < .5) [a, b] = [b, a]; return fact(1, a, b); }
+    if (level === 2) { a = rnd(6, 10); b = rnd(1, 10); if (R() < .5) [a, b] = [b, a]; return fact(2, a, b); }
+    if (level === 3) { a = rnd(1, 10); b = rnd(1, 10); return fact(3, a, b); }
+    if (level === 4) { // calcul à trou
+      a = rnd(2, 10); b = rnd(2, 10); const left = R() < .5;
+      return { level, kind: "trou", a, b, ans: left ? a : b, p: a * b, left, text: left ? `? × ${b} = ${a * b}` : `${a} × ? = ${a * b}`, tables: [a, b] };
+    }
+    if (level === 5) { // × 10, × 100, dizaines
+      const k = rnd(1, 3);
+      if (k === 1) { a = rnd(2, 99); b = 10; }
+      else if (k === 2) { a = rnd(2, 10); b = 100; }
+      else { a = rnd(2, 9); b = rnd(2, 9) * 10; }
+      if (R() < .4) [a, b] = [b, a];
+      return { level, kind: "calc", a, b, ans: a * b, text: `${a} × ${b}`, tables: [] };
+    }
+    if (level === 6) { // posée : 2 chiffres × 1 chiffre, avec retenue
+      do { a = rnd(12, 98); b = rnd(2, 9); } while ((a % 10) * b < 10 || a % 10 === 0);
+      return { level, kind: "posee", a, b, ans: a * b, text: `${a} × ${b}`, tables: [] };
+    }
+    if (level === 7) {
+      const [story, sa, sb] = pick(STORIES)();
+      return { level, kind: "story", a: sa, b: sb, ans: sa * sb, text: `${sa} × ${sb}`, story, tables: [] };
+    }
+    if (level === 8) { // doubles et moitiés
+      const k = rnd(1, 4);
+      if (k === 1) { const n = rnd(11, 49); return { level, kind: "dm", ans: n * 2, text: `Double de ${n}`, tables: [] }; }
+      if (k === 2) { const n = rnd(1, 50) * 10; return { level, kind: "dm", ans: n * 2, text: `Double de ${n}`, tables: [] }; }
+      if (k === 3) { const n = rnd(6, 50) * 2; return { level, kind: "dm", ans: n / 2, text: `Moitié de ${n}`, tables: [] }; }
+      const n = rnd(1, 10) * 100; return { level, kind: "dm", ans: n / 2, text: `Moitié de ${n}`, tables: [] };
+    }
+    // niveau 9 : vrai ou faux (truth : forcer vrai/faux, sinon au hasard)
+    a = rnd(2, 10); b = rnd(2, 10);
+    let shown = a * b;
+    if (truth === false || (truth === undefined && R() < .5)) {
+      const traps = [a * b + pick([-2, -1, 1, 2]), a * (b + 1), a * (b - 1), (a + 1) * b, a + b].filter(v => v > 0 && v !== a * b);
+      shown = pick(traps);
+    }
+    return { level, kind: "vf", a, b, shown, ans: shown === a * b ? 1 : 0, text: `${a} × ${b} = ${shown}`, tables: [a, b] };
+  }
+
+  // ---------- Banque d'exercices fixe (niveaux 1 à 9) ----------
+  const SIZE = { 1: 150, 2: 150, 3: 150, 4: 150, 5: 150, 6: 150, 7: 150, 8: 150, 9: 150 };
+  const BANK = {};
+  (function buildBank() {
+    const saved = R;
+    for (let lv = 1; lv <= 9; lv++) {
+      R = seeded(4100 + lv * 131);
+      const seen = new Set(), list = [];
+      for (let guard = 0; list.length < SIZE[lv] && guard < 40000; guard++) {
+        const q = lv === 9 ? gen(9, list.length % 2 === 0) : gen(lv), key = q.story || q.text; // vrai/faux : moitié-moitié
+        if (seen.has(key)) continue;
+        seen.add(key); list.push(q);
+      }
+      BANK[lv] = shuffle(list);
+    }
+    R = saved;
+  })();
+  function draw(lv) {
+    if (lv === 10) {
+      if (!carteDeck.length) {
+        const tabs = [...carte];
+        carteDeck = shuffle(tabs.flatMap(t => ALL_TABLES.map(n => { const f = fact(10, t, n); if (R() < .5) { f.a = n; f.b = t; f.text = `${n} × ${t}`; } f.tables = [t]; return f; })));
+      }
+      return carteDeck.pop();
+    }
+    const pos = store.get("mult2-pos", {});
+    const i = (pos[lv] || 0) % BANK[lv].length;
+    pos[lv] = i + 1; store.set("mult2-pos", pos);
+    return BANK[lv][i];
+  }
 
   // ---------- Son ----------
   let actx = null;
@@ -299,15 +456,43 @@
   }
   $("nameIn").value = store.get("mult-last", "");
   renderKids();
-  TABLES.forEach(t => {
+  function renderLevels() {
+    document.querySelectorAll(".lvl").forEach(btn => {
+      const on = selected.has(+btn.dataset.id);
+      btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on);
+    });
+    document.querySelectorAll(".tchip").forEach(btn => btn.classList.toggle("on", carte.has(+btn.dataset.t)));
+    $("carte").classList.toggle("show", selected.has(10));
+    $("lvlCount").textContent = "(" + selected.size + " sur " + LEVELS.length + ")";
+    store.set("mult2-levels", [...selected]); store.set("mult2-carte", [...carte]);
+  }
+  LEVELS.forEach(l => {
+    if (l.id === 8) { const g = document.createElement("div"); g.className = "lvl-group"; g.textContent = "En plus :"; $("levels").appendChild(g); }
     const btn = document.createElement("button");
-    btn.className = "btn tbl on"; btn.textContent = "× " + t;
+    btn.className = "btn lvl"; btn.dataset.id = l.id;
+    btn.innerHTML = `<b>${l.id}</b><span>${l.name}<small>${l.desc}</small></span><i class="chk">✓</i>`;
     btn.onclick = () => {
-      if (selected.has(t)) { if (selected.size > 1) selected.delete(t); } else selected.add(t);
-      btn.classList.toggle("on", selected.has(t));
+      if (selected.has(l.id)) {
+        if (selected.size === 1) { $("warn").textContent = "Il faut garder au moins un niveau 🙂"; return; }
+        selected.delete(l.id);
+      } else selected.add(l.id);
+      $("warn").textContent = ""; renderLevels();
     };
-    $("tables").appendChild(btn);
+    $("levels").appendChild(btn);
+    if (l.id === 10) {
+      const box = document.createElement("div");
+      box.className = "carte"; box.id = "carte";
+      box.innerHTML = `<p>Touche les tables que tu veux travailler :</p><div class="tchips">${ALL_TABLES.map(t => `<button class="btn tchip" data-t="${t}">× ${t}</button>`).join("")}</div>`;
+      $("levels").appendChild(box);
+      box.querySelectorAll(".tchip").forEach(chip => chip.onclick = () => {
+        const t = +chip.dataset.t;
+        if (carte.has(t)) { if (carte.size === 1) { $("warn").textContent = "Garde au moins une table 🙂"; return; } carte.delete(t); } else carte.add(t);
+        $("warn").textContent = ""; renderLevels();
+      });
+    }
   });
+  $("allLvl").onclick = () => { LEVELS.forEach(l => selected.add(l.id)); $("warn").textContent = ""; renderLevels(); };
+  renderLevels();
   $("startBtn").onclick = () => {
     const n = $("nameIn").value.trim().replace(/\s+/g, " ");
     if (!n) { $("warn").textContent = "Écris ton prénom pour commencer 🙂"; $("nameIn").focus(); return; }
@@ -333,69 +518,118 @@
     btn.onclick = () => press(k);
     $("pad").appendChild(btn);
   });
+  $("vfTrue").onclick = () => answerVF(1);
+  $("vfFalse").onclick = () => answerVF(0);
   document.addEventListener("keydown", e => {
     if (!$("game").classList.contains("active")) return;
+    if (cur && cur.kind === "vf") { if (/^[vV]$/.test(e.key)) answerVF(1); else if (/^[fF]$/.test(e.key)) answerVF(0); return; }
     if (/^[0-9]$/.test(e.key)) press(e.key);
     else if (e.key === "Backspace") press("⌫");
     else if (e.key === "Enter") press("OK");
   });
+  function maxLen() { return cur.kind === "posee" ? String(cur.a).length + 1 : 4; }
+  function given() { return cur.kind === "posee" ? input.split("").reverse().join("") : input; } // posée : unités d'abord
   function press(k) {
-    if (locked) return;
+    if (locked || cur.kind === "vf") return;
     if (k === "⌫") { input = input.slice(0, -1); sKey(); }
-    else if (k === "OK") { if (input) check(); return; }
-    else if (input.length < 2) { input += k; sKey(); }
-    $("ans").innerHTML = input || "&nbsp;";
+    else if (k === "OK") { if (input) check(parseInt(given(), 10)); return; }
+    else if (input.length < maxLen()) { input += k; sKey(); }
+    renderAnswer();
+  }
+  function answerVF(v) { if (locked || !cur || cur.kind !== "vf") return; check(v); }
+
+  // ---------- Affichage de la question ----------
+  function digits(n, w) { return String(n).padStart(w, " ").split(""); }
+  function renderQuestion() {
+    const z = $("qzone");
+    $("tag").textContent = "Niveau " + cur.level + " · " + LEVELS[cur.level - 1].name;
+    document.body.classList.toggle("vfmode", cur.kind === "vf");
+    if (cur.kind === "posee") {
+      const w = String(cur.a).length + 1;
+      const top = digits(cur.a, w).map(d => `<span class="cell">${d.trim()}</span>`).join("");
+      const bot = digits(cur.b, w).map(d => `<span class="cell">${d.trim()}</span>`).join("");
+      const boxes = Array.from({ length: w }, (_, i) => `<span class="box" data-i="${w - 1 - i}"></span>`).join("");
+      z.innerHTML = `<div class="col">
+        <div class="row"><span class="op"></span>${top}</div>
+        <div class="row"><span class="op">×</span>${bot}</div>
+        <div class="bar"></div>
+        <div class="row"><span class="op"></span>${boxes}</div></div>
+        <div class="hint">Commence par les unités, à droite ➜</div>`;
+    } else if (cur.kind === "story") {
+      z.innerHTML = `<div class="story">${esc(cur.story.split("{P}").join(player))}</div><span class="answer" id="ans">&nbsp;</span>`;
+    } else if (cur.kind === "trou") {
+      const hole = `<span class="hole">?</span>`;
+      z.innerHTML = `<div class="q">${cur.left ? hole + " × " + cur.b : cur.a + " × " + hole} = ${cur.p}</div><span class="answer" id="ans">&nbsp;</span>`;
+    } else if (cur.kind === "vf") {
+      z.innerHTML = `<div class="q vf">${cur.a} × ${cur.b} = ${cur.shown} ?</div><div class="hint">Vrai ou faux ? Réponds vite !</div>`;
+    } else if (cur.kind === "dm") {
+      z.innerHTML = `<div class="q">${cur.text} =</div><span class="answer" id="ans">&nbsp;</span>`;
+    } else {
+      z.innerHTML = `<div class="q">${cur.a} × ${cur.b} =</div><span class="answer" id="ans">&nbsp;</span>`;
+    }
+    renderAnswer();
+  }
+  function renderAnswer(color) {
+    if (cur.kind === "posee") {
+      document.querySelectorAll("#qzone .box").forEach(bx => {
+        const i = +bx.dataset.i;
+        bx.textContent = input[i] ?? "";
+        bx.className = "box" + (input[i] !== undefined ? " filled" : i === input.length ? " next" : "");
+        if (color) bx.style.color = color;
+      });
+    } else {
+      const el = $("ans"); if (!el) return;
+      el.innerHTML = input || "&nbsp;";
+      el.style.color = color || "";
+    }
+  }
+  function correction() {
+    if (cur.kind === "vf") return cur.ans ? `C'était VRAI : ${cur.a} × ${cur.b} = <b>${cur.a * cur.b}</b>` : `C'était FAUX : ${cur.a} × ${cur.b} = <b>${cur.a * cur.b}</b>`;
+    if (cur.kind === "trou") return `${cur.left ? cur.ans + " × " + cur.b : cur.a + " × " + cur.ans} = <b>${cur.p}</b>`;
+    if (cur.kind === "dm") return `${cur.text} = <b>${cur.ans}</b>`;
+    return `${cur.a} × ${cur.b} = <b>${cur.ans}</b>`;
   }
 
   // ---------- Jeu ----------
   function startGame() {
-    score = 0; errors = 0; streak = 0; bestStreak = 0; asked = 0; details = []; retry = []; lastQ = "";
+    score = 0; errors = 0; streak = 0; bestStreak = 0; asked = 0; details = []; retry = []; lastKey = ""; played = new Set(); carteDeck = [];
     startTime = Date.now(); finished = false;
     $("hello").textContent = "Allez " + player + " !";
     renderStars(); renderHang(); renderCombo();
     show("game");
     next();
   }
-
   function next() {
-    asked++;
-    isRetry = false;
+    asked++; isRetry = false;
     const due = retry.findIndex(r => r.due <= asked);
     if (due >= 0) {
       const r = retry[due];
-      a = r.a; b = r.b; isRetry = true;
+      cur = r.q; isRetry = true;
       r.left--; r.due = asked + 3;
       if (r.left <= 0) retry.splice(due, 1);
     } else {
       const list = [...selected];
-      let q;
-      do {
-        a = list[Math.floor(Math.random() * list.length)];
-        b = 1 + Math.floor(Math.random() * 10);
-        if (Math.random() < .5) [a, b] = [b, a];
-        q = Math.min(a,b) + "x" + Math.max(a,b);
-      } while (q === lastQ);
+      let n = 0;
+      do { cur = draw(pick(list)); } while ((cur.story || cur.text) === lastKey && ++n < 5);
     }
-    lastQ = Math.min(a,b) + "x" + Math.max(a,b);
-    $("qa").textContent = a; $("qb").textContent = b;
+    lastKey = cur.story || cur.text;
+    (cur.tables || []).forEach(t => played.add(t));
     $("again").textContent = isRetry ? "🔁 On la retente !" : "";
-    input = ""; $("ans").innerHTML = "&nbsp;"; $("ans").style.color = "";
+    input = "";
     $("msg").textContent = ""; $("msg").className = "msg";
+    renderQuestion();
     setFace("happy");
     locked = false;
   }
-
-  function tableOf(x, y) { return selected.has(x) ? x : y; }
-
-  function check() {
+  function check(g) {
     locked = true;
-    const given = parseInt(input, 10), good = given === a * b;
+    const good = g === cur.ans;
     if (good) {
       score++; streak++; bestStreak = Math.max(bestStreak, streak);
       renderStars(); renderCombo();
-      $("msg").textContent = BRAVO[Math.floor(Math.random() * BRAVO.length)] + " " + player + " !";
+      $("msg").textContent = pick(BRAVO) + " " + player + " !";
       $("msg").className = "msg ok";
-      $("ans").style.color = "#16a34a";
+      renderAnswer("#16a34a");
       const milestone = streak >= 3 && (streak === 3 || streak === 5 || streak % 5 === 0);
       goalAnim(milestone ? "SÉRIE DE " + streak + " ! 🔥" : "");
       setFace("happy");
@@ -407,29 +641,34 @@
       setTimeout(() => score >= GOAL ? endGame("Gagné") : next(), milestone ? 1900 : 1600);
     } else {
       errors++; streak = 0; renderCombo();
-      details.push({ q: a + " × " + b, donne: given, attendu: a * b, t: tableOf(a, b) });
-      const k = Math.min(a,b) + "x" + Math.max(a,b);
-      if (!retry.some(r => Math.min(r.a,r.b) + "x" + Math.max(r.a,r.b) === k)) retry.push({ a, b, due: asked + 2, left: 2 });
+      const shownQ = cur.kind === "vf" ? cur.text + " ?" : cur.kind === "dm" ? cur.text : cur.kind === "trou" ? cur.text : cur.text;
+      details.push({ q: shownQ, donne: cur.kind === "vf" ? (g ? "VRAI" : "FAUX") : (Number.isNaN(g) ? "?" : g), attendu: cur.kind === "vf" ? (cur.ans ? "VRAI" : "FAUX") : cur.ans, level: cur.level, tables: cur.tables || [] });
+      if (!retry.some(r => (r.q.story || r.q.text) === (cur.story || cur.text))) retry.push({ q: cur, due: asked + 2, left: 2 });
       renderHang();
-      $("msg").innerHTML = "Raté ! " + a + " × " + b + " = <b>" + (a * b) + "</b>";
+      $("msg").innerHTML = "Raté ! " + correction();
       $("msg").className = "msg ko";
-      $("ans").style.color = "#dc2626";
+      renderAnswer("#dc2626");
       setFace("sad");
       $("player").classList.add("sadpose");
-      setTimeout(() => $("player").classList.remove("sadpose"), 1800);
+      setTimeout(() => $("player").classList.remove("sadpose"), 2200);
       flash("flash-red");
       anim($("stage"), "shake");
       anim($("player"), "sad");
       sBad();
-      setTimeout(() => errors >= MAX_ERR ? endGame("Perdu") : next(), 2300);
+      setTimeout(() => errors >= MAX_ERR ? endGame("Perdu") : next(), cur.kind === "story" ? 3200 : 2600);
     }
   }
-
+  function reviewLists() {
+    const tabs = [...new Set(details.flatMap(d => d.tables))].sort((x, y) => x - y);
+    const lvls = [...new Set(details.map(d => d.level))].sort((x, y) => x - y);
+    return { tabs, lvls };
+  }
   function endGame(result) {
     finished = true;
+    document.body.classList.remove("vfmode");
     const total = score + errors, pct = total ? Math.round(score / total * 100) : 0;
     const secs = Math.round((Date.now() - startTime) / 1000);
-    const toRevise = [...new Set(details.map(d => d.t))].sort((x, y) => x - y);
+    const { tabs, lvls } = reviewLists();
     $("endEmoji").textContent = result === "Gagné" ? "🏆" : "🪢";
     $("endTitle").textContent = result === "Gagné"
       ? (errors === 0 ? "Parfait " + player + ", aucune erreur ! 🌟" : "Bravo " + player + ", tu as gagné !")
@@ -439,26 +678,29 @@
     $("sStreak").textContent = bestStreak;
     $("sTime").textContent = secs < 60 ? secs + " s" : Math.floor(secs / 60) + " min " + String(secs % 60).padStart(2, "0");
     const sel = [...selected].sort((x, y) => x - y);
-    $("sTables").textContent = sel.length === 6 ? "1 à 6" : sel.join(",");
-    $("sTables").style.fontSize = sel.length > 3 && sel.length < 6 ? "20px" : "";
+    $("sLevels").textContent = sel.length === 10 ? "tous" : sel.length;
     $("errList").innerHTML = details.length
-      ? details.map(d => `<li><span>${d.q} = <b>${d.attendu}</b></span><em>tu avais mis ${d.donne}</em></li>`).join("")
+      ? details.map(d => `<li><span>${esc(d.q)} → <b>${esc(d.attendu)}</b></span><em>tu avais mis ${esc(d.donne)}</em></li>`).join("")
       : "<li><span>Aucune erreur, bravo ! 🎯</span></li>";
-    $("review").textContent = toRevise.length ? "📌 À revoir : table" + (toRevise.length > 1 ? "s" : "") + " de " + toRevise.join(", ") : "";
+    const parts = [];
+    if (tabs.length) parts.push("table" + (tabs.length > 1 ? "s" : "") + " de " + tabs.join(", "));
+    if (lvls.length) parts.push(lvls.map(l => LEVELS[l - 1].name.toLowerCase()).join(", "));
+    $("review").textContent = parts.length ? "📌 À revoir : " + parts.join(" · ") : "";
     show("end");
     if (result === "Gagné") {
       sWhistle(); setTimeout(sWin, 700);
       let n = 0;
       const iv = setInterval(() => { firework(Math.random() * innerWidth, Math.random() * innerHeight * .5); if (++n > 14) clearInterval(iv); }, 280);
     } else sLose();
-    sendLog(result, secs, toRevise);
+    sendLog(result, secs);
   }
-
-  function sendLog(result, secs, toRevise) {
+  function sendLog(result, secs) {
+    if (!WEBHOOK) return;
     secs = secs ?? Math.round((Date.now() - startTime) / 1000);
-    toRevise = toRevise ?? [...new Set(details.map(d => d.t))];
-    const payload = { k: "mult16", enfant: player, resultat: result, bonnes: score, erreurs: errors, serie: bestStreak,
-      dureeSec: secs, tables: [...selected], aRevoir: toRevise, details: details.map(({ q, donne, attendu }) => ({ q, donne, attendu })) };
+    const { tabs, lvls } = reviewLists();
+    const payload = { k: "mult16", version: 2, enfant: player, resultat: result, bonnes: score, erreurs: errors, serie: bestStreak, dureeSec: secs,
+      tables: [...played], aRevoir: tabs, niveaux: [...selected], niveauxRevoir: lvls,
+      details: details.map(({ q, donne, attendu }) => ({ q, donne, attendu })) };
     $("sent").textContent = "";
     try {
       fetch(WEBHOOK, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) })
